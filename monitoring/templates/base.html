@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>{% block title %}Speed Monitor{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { --bg:#0f172a; --card:#111827; --muted:#9ca3af; --text:#e5e7eb; --accent:#22c55e; --warn:#ef4444; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,'Helvetica Neue',Arial;background:linear-gradient(135deg,#0b1022,#0f172a);}
+    .layout{display:flex; min-height:100vh;}
+    .sidebar{width:260px; background:#0b1022; border-right:1px solid #1f2937; padding:22px; position:sticky; top:0; height:100vh}
+    .brand{color:#fff; font-weight:700; font-size:20px; letter-spacing:.5px; margin-bottom:18px}
+    .nav a{display:block; padding:10px 12px; color:#cbd5e1; text-decoration:none; border-radius:8px; margin:6px 0}
+    .nav a:hover, .nav a.active{background:#111827; color:#fff}
+    .content{flex:1; padding:22px;}
+    .row{display:grid; grid-template-columns:repeat(12,1fr); gap:16px}
+    .card{grid-column: span 3; background:#111827; border:1px solid #1f2937; border-radius:14px; padding:16px; color:#e5e7eb}
+    .card.big{grid-column: span 6;}
+    h1{color:#fff; margin:0 0 16px 0; font-size:22px}
+    .kpi{font-size:28px; font-weight:700}
+    .muted{color:var(--muted); font-size:12px}
+    table{width:100%; border-collapse:collapse; color:#e5e7eb}
+    th,td{padding:10px; border-bottom:1px solid #1f2937; text-align:left}
+    .badge{padding:3px 8px; border-radius:999px; font-size:12px}
+    .badge.safe{background:rgba(34,197,94,.15); color:#22c55e; border:1px solid rgba(34,197,94,.3)}
+    .badge.os{background:rgba(239,68,68,.15); color:#ef4444; border:1px solid rgba(239,68,68,.3)}
+    .topbar{display:flex; gap:10px; align-items:center; margin-bottom:16px}
+    input, select, button{background:#0b1022; color:#fff; border:1px solid #1f2937; border-radius:10px; padding:8px 10px}
+    button{cursor:pointer}
+    .btn{background:#22c55e; border-color:#16a34a}
+    .actions a{color:#93c5fd; text-decoration:none}
+    .two{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+    .preview{display:flex; gap:10px; flex-wrap:wrap}
+    video, canvas, img{max-width:100%; border-radius:12px; border:1px solid #1f2937}
+    @media (max-width: 1100px){ .card{grid-column: span 6} .card.big{grid-column: span 12} .sidebar{width:220px} }
+    @media (max-width: 800px){ .layout{display:block} .sidebar{height:auto} .card, .card.big{grid-column: span 12} }
+  </style>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">🚦 Speed Monitor</div>
+      <nav class="nav">
+        {% with current=request.resolver_match.url_name %}
+          <a href="{% url 'dashboard' %}" class="{% if current == 'dashboard' %}active{% endif %}">Dashboard</a>
+          <a href="{% url 'violations' %}" class="{% if current == 'violations' %}active{% endif %}">Violations</a>
+          <a href="{% url 'camera_A' %}" class="{% if current == 'camera_A' %}active{% endif %}">Camera A</a>
+          <a href="{% url 'camera_B' %}" class="{% if current == 'camera_B' %}active{% endif %}">Camera B</a>
+        {% endwith %}
+        <a href="/admin/">Admin</a>
+        <hr style="border-color:#1f2937; margin:12px 0">
+        {% if request.user.is_authenticated %}
+          <div class="muted" style="margin-bottom:6px;">Signed in as <b>{{ request.user.username }}</b></div>
+            <form action="{% url 'logout' %}" method="post" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" style="background:none;border:none;color:#93c5fd;cursor:pointer;">
+                    Logout
+                </button>
+            </form>
+
+        {% else %}
+          <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+      </nav>
+      <div class="muted" style="position:absolute; bottom:16px;">© All rights reserved 2025 (Capstone)</div>
+    </aside>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% block body_extra %}{% endblock %}
+</body>
+</html>

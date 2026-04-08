@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Camera B{% endblock %}
+{% block content %}
+<h1>Camera B — Exit</h1>
+
+<div class="two">
+  <div class="card big">
+    <video id="video" autoplay playsinline></video>
+    <canvas id="canvas" style="display:none;"></canvas>
+    <div style="margin-top:10px;">
+      <button id="capture" class="btn">Capture & Compute Speed</button>
+    </div>
+    <div id="msg" class="muted" style="margin-top:10px;"></div>
+    <div id="evidence" class="preview" style="margin-top:8px;"></div>
+  </div>
+</div>
+
+{% endblock %}
+{% block body_extra %}
+<script>
+async function startCam() {
+  const v = document.getElementById('video');
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+  v.srcObject = stream;
+}
+startCam();
+
+document.getElementById('capture').onclick = async () => {
+  const v = document.getElementById('video');
+  const c = document.getElementById('canvas');
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  const ctx = c.getContext('2d'); ctx.drawImage(v, 0, 0);
+  const dataUrl = c.toDataURL('image/jpeg', 0.9);
+
+  const fd = new FormData();
+  fd.append('frame', dataUrl);
+
+  const r = await fetch('/api/captureB/', { method: 'POST', body: fd });
+  const j = await r.json();
+  const msg = document.getElementById('msg');
+  const ev = document.getElementById('evidence');
+
+  if (!j.ok) { msg.innerHTML = "❌ " + (j.msg || "Failed"); ev.innerHTML = ""; return; }
+
+  msg.innerHTML = `✅ Plate: <b>${j.plate}</b> | Type: <b>${j.vehicle_type}</b><br>
+                   Avg Speed: <b>${j.avg_speed} km/h</b> | Limit: <b>${j.speed_limit} km/h</b><br>
+                   Status: <b>${j.status}</b><br>
+                   Entry: ${new Date(j.entry_time).toLocaleString()} | Exit: ${new Date(j.exit_time).toLocaleString()}`;
+
+  ev.innerHTML = "";
+  if (j.evidence_entry) ev.innerHTML += `<div><small>Entry</small><br><img src="${j.evidence_entry}"></div>`;
+  if (j.evidence_exit)  ev.innerHTML += `<div><small>Exit</small><br><img src="${j.evidence_exit}"></div>`;
+  if (j.plate_entry)    ev.innerHTML += `<div><small>Plate A</small><br><img src="${j.plate_entry}"></div>`;
+  if (j.plate_exit)     ev.innerHTML += `<div><small>Plate B</small><br><img src="${j.plate_exit}"></div>`;
+};
+</script>
+{% endblock %}

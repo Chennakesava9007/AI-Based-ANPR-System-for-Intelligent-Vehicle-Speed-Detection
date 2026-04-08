@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Camera A{% endblock %}
+{% block content %}
+<h1>Camera A — Entry</h1>
+
+<div class="two">
+  <div class="card big">
+    <video id="video" autoplay playsinline></video>
+    <canvas id="canvas" style="display:none;"></canvas>
+    <div style="margin-top:10px;">
+      <button id="capture" class="btn">Capture & Register Entry</button>
+    </div>
+    <div id="msg" class="muted" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+{% endblock %}
+{% block body_extra %}
+<script>
+async function startCam() {
+  const v = document.getElementById('video');
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+  v.srcObject = stream;
+}
+startCam();
+
+document.getElementById('capture').onclick = async () => {
+  const v = document.getElementById('video');
+  const c = document.getElementById('canvas');
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  const ctx = c.getContext('2d'); ctx.drawImage(v, 0, 0);
+  const dataUrl = c.toDataURL('image/jpeg', 0.9);
+
+  const fd = new FormData();
+  fd.append('frame', dataUrl);
+
+  const r = await fetch('/api/captureA/', { method: 'POST', body: fd });
+  const j = await r.json();
+  const msg = document.getElementById('msg');
+  if (!j.ok) msg.innerHTML = "❌ " + (j.msg || "Failed");
+  else msg.innerHTML = `✅ Registered — Plate: <b>${j.plate}</b> | Type: <b>${j.vehicle_type}</b> | Limit: <b>${j.speed_limit} km/h</b>`;
+};
+</script>
+{% endblock %}

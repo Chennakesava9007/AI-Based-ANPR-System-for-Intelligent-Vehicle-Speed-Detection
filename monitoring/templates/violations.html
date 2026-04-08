@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Violations{% endblock %}
+{% block content %}
+
+<h1>Violations</h1>
+
+<!-- Search & Filter Bar -->
+<form class="topbar" method="get">
+  <input type="text" name="q" placeholder="Search plate…" value="{{ q }}">
+
+  <!-- Filter by Status -->
+  <select name="status">
+    <option value="">All Status</option>
+    <option value="Overspeed" {% if status_filter == "Overspeed" %}selected{% endif %}>Overspeed</option>
+    <option value="Safe" {% if status_filter == "Safe" %}selected{% endif %}>Safe</option>
+    <option value="Pending" {% if status_filter == "Pending" %}selected{% endif %}>Pending</option>
+  </select>
+
+  <!-- Filter by Vehicle Type -->
+  <select name="type">
+    <option value="">All Types</option>
+    {% for t in vehicle_types %}
+      <option value="{{ t }}" {% if type_filter == t %}selected{% endif %}>{{ t }}</option>
+    {% endfor %}
+  </select>
+
+  <button class="btn" type="submit">Filter</button>
+</form>
+
+<!-- Delete + Table -->
+<form method="POST">
+{% csrf_token %}
+
+<button class="btn" style="margin-bottom:10px;" onclick="return confirm('Are you sure you want to delete selected records?')">
+  Delete Selected
+</button>
+
+<div class="card" style="grid-column: span 12;">
+  <table>
+    <thead>
+      <tr>
+        <th><input type="checkbox" id="selectAll"></th>
+        <th>Plate</th>
+        <th>Type</th>
+        <th>Avg Speed</th>
+        <th>Limit</th>
+        <th>Status</th>
+        <th>Entry Time</th>
+        <th>Exit Time</th>
+        <th>Report</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in page_obj %}
+      <tr>
+        <td><input type="checkbox" name="delete_ids" value="{{ v.id }}"></td>
+        <td>{{ v.plate_number }}</td>
+        <td>{{ v.vehicle_type|default:"-" }}</td>
+        <td>{{ v.avg_speed|default:"-" }} km/h</td>
+        <td>{{ v.speed_limit|default:"-" }} km/h</td>
+
+        <td>
+          {% if v.status == "Overspeed" %}
+            <span class="badge os">Overspeed</span>
+          {% elif v.status == "Safe" %}
+            <span class="badge safe">Safe</span>
+          {% else %}
+            <span class="badge">Pending</span>
+          {% endif %}
+        </td>
+
+        <td>{{ v.entry_time|date:"Y-m-d H:i:s" }}</td>
+        <td>{% if v.exit_time %}{{ v.exit_time|date:"Y-m-d H:i:s" }}{% else %}-{% endif %}</td>
+
+        <td class="actions">
+          <a href="{% url 'violation_pdf' v.id %}">PDF</a>
+        </td>
+      </tr>
+
+      {% empty %}
+      <tr><td colspan="9" class="muted">No violations found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Select all script -->
+  <script>
+    document.getElementById("selectAll").onclick = function() {
+      document.querySelectorAll("input[name='delete_ids']")
+        .forEach(cb => cb.checked = this.checked);
+    };
+  </script>
+
+  <!-- Pagination -->
+  <div style="display:flex; gap:8px; margin-top:12px; justify-content:center;">
+    {% if page_obj.has_previous %}
+      <a class="badge" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&status={{ status_filter }}&type={{ type_filter }}">« Prev</a>
+    {% endif %}
+
+    <span class="muted">
+      Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+      <a class="badge" href="?page={{ page_obj.next_page_number }}&q={{ q }}&status={{ status_filter }}&type={{ type_filter }}">Next »</a>
+    {% endif %}
+  </div>
+
+</div>
+</form>
+
+{% endblock %}

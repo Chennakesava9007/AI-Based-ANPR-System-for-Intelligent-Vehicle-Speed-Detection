@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Login · Speed Monitor</title>
+  <style>
+    body{margin:0;display:grid;place-items:center;height:100vh;background:#0f172a;font-family:system-ui;color:#e5e7eb}
+    .card{background:#111827;border:1px solid #1f2937;border-radius:14px;padding:24px;min-width:320px}
+    input{width:100%;padding:10px;border-radius:10px;border:1px solid #1f2937;background:#0b1022;color:#fff;margin:6px 0}
+    button{width:100%;padding:10px;border-radius:10px;background:#22c55e;border:1px solid #16a34a;color:#001;cursor:pointer;margin-top:8px}
+    .muted{color:#9ca3af;font-size:12px;margin-top:10px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 style="margin:0 0 8px 0">🚦 Speed Monitor</h2>
+    <p class="muted">Sign in to continue</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="text" name="username" placeholder="Username" required>
+      <input type="password" name="password" placeholder="Password" required>
+      <button type="submit">Login</button>
+    </form>
+    {% if form.errors %}<p style="color:#f87171;margin:8px 0 0">Invalid credentials</p>{% endif %}
+  </div>
+</body>
+</html>
